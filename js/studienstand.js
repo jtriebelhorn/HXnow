@@ -6,7 +6,7 @@ import { wirksamerStand } from './aenderungen.js';
 
 export const PHASEN = Object.freeze([
   { id: 'baseline', name: 'Baseline', kurz: 'Baseline', von: 'baselineStart', bis: 'einfuehrungStart', blockPhase: 'PRE', bogen: 'FB1' },
-  { id: 'einfuehrung', name: 'Einführung', kurz: 'Einf.', von: 'einfuehrungStart', bis: 'regelbetriebStart', blockPhase: null, bogen: 'KB' },
+  { id: 'einfuehrung', name: 'Einführung', kurz: 'Einf.', von: 'einfuehrungStart', bis: 'regelbetriebStart', blockPhase: null, bogen: null },
   { id: 'regelbetrieb', name: 'Regelbetrieb', kurz: 'Regel', von: 'regelbetriebStart', bis: 'ende', blockPhase: 'POST', bogen: 'FB2' },
 ]);
 const TAG_MS = 86_400_000;
@@ -54,17 +54,18 @@ export function probandenUebersicht({ teilnehmende, phasenplan, logbuch, aenderu
       const z = zeitraum(daten, p);
       const bloecke = p.blockPhase ? eigene.filter((e) => e.art === 'BLOCK' && e.phase === p.blockPhase && ['beendet', 'abgebrochen'].includes(e.status)) : [];
       const gueltig = bloecke.filter((e) => e.gueltig);
-      const boegen = eigene.filter((e) => e.art === p.bogen && e.status === 'abgeschlossen' && e.gueltig).sort((a, b) => a.startTs - b.startTs);
+      const boegen = eigene.filter((e) => p.bogen && e.art === p.bogen && e.status === 'abgeschlossen' && e.gueltig).sort((a, b) => a.startTs - b.startTs);
       const versuche = p.blockPhase ? eigene.filter((e) => e.art === 'VERSUCH' && e.phase === p.blockPhase && e.gueltig) : [];
       const zeiten = gueltig.map((e) => e.startTs).sort((a, b) => a - b);
       const restTage = z?.bis ? Math.ceil((z.bis - jetzt) / TAG_MS) : null;
       const laeuft = z && jetzt >= z.von && (z.bis === null || jetzt < z.bis);
       const vorbei = z?.bis !== null && z?.bis !== undefined && jetzt >= z.bis;
+      const bogenFehlt = p.bogen !== null && boegen.length === 0;
       let ampel = 'gruen';
       const fehlen = p.blockPhase ? Math.max(0, ziel - gueltig.length) : 0;
       if (t.status === 'aktiv') {
-        if (vorbei && (fehlen > 0 || boegen.length === 0)) ampel = 'rot';
-        else if (laeuft && (fehlen > (restTage ?? Infinity) || (boegen.length === 0 && restTage !== null && restTage <= 3))) ampel = fehlen > (restTage ?? Infinity) ? 'rot' : 'gelb';
+        if (vorbei && (fehlen > 0 || bogenFehlt)) ampel = 'rot';
+        else if (laeuft && (fehlen > (restTage ?? Infinity) || (bogenFehlt && restTage !== null && restTage <= 3))) ampel = fehlen > (restTage ?? Infinity) ? 'rot' : 'gelb';
         else if (laeuft && fehlen > 0 && restTage !== null && fehlen >= restTage - 1) ampel = 'gelb';
       }
       return [p.id, {
@@ -91,7 +92,7 @@ export function faelligListe(uebersicht, { nichtGesichert = 0 } = {}) {
       const x = u.phasen[p.id];
       if (!x.zeitraum || !(x.laeuft || x.vorbei)) continue;
       const rest = x.restTage === null ? '' : x.vorbei ? ' – Phase vorbei' : `, noch ${x.restTage} ${x.restTage === 1 ? 'Tag' : 'Tage'}`;
-      if (!x.bogen) liste.push({ dringlich: x.vorbei ? 0 : x.restTage ?? 99, text: `${p.bogen} von ${u.t.pseudonym} offen – ${p.name}${x.vorbei ? ' vorbei' : x.restTage !== null ? ` endet in ${x.restTage} ${x.restTage === 1 ? 'Tag' : 'Tagen'}` : ''}`, pseudonym: u.t.pseudonym });
+      if (p.bogen && !x.bogen) liste.push({ dringlich: x.vorbei ? 0 : x.restTage ?? 99, text: `${p.bogen} von ${u.t.pseudonym} offen – ${p.name}${x.vorbei ? ' vorbei' : x.restTage !== null ? ` endet in ${x.restTage} ${x.restTage === 1 ? 'Tag' : 'Tagen'}` : ''}`, pseudonym: u.t.pseudonym });
       if (x.ziel && x.bloecke < x.ziel) liste.push({ dringlich: x.vorbei ? 0 : x.restTage ?? 99, text: `${u.t.pseudonym}: ${x.bloecke} von ${x.ziel} Blöcken (${p.name})${rest}`, pseudonym: u.t.pseudonym });
     }
   }

@@ -1,6 +1,6 @@
 # Anleitung für die Doktorandin
 
-Gilt ab App-Version 1.3.0 (Kodierhandbuch 2.0, Fragebögen 1.1.0). Die App läuft auf dem Studien-iPhone als Symbol auf dem Home-Bildschirm
+Gilt ab App-Version 1.4.0 (Kodierhandbuch 2.0, Fragebögen 1.2.0). Die App läuft auf dem Studien-iPhone als Symbol auf dem Home-Bildschirm
 („Beobachtung“). Alle Daten liegen nur auf dem iPhone, bis Sie sie in den Exportordner teilen.
 
 > **Wichtigste Regel:** Nach jeder Sitzung (Block, Fragebogen, „nicht angetroffen“) sofort **Exportieren** und die
@@ -33,7 +33,7 @@ Gilt ab App-Version 1.3.0 (Kodierhandbuch 2.0, Fragebögen 1.1.0). Die App läuf
 ## 3. Fragebogen
 
 1. Startseite → **Fragebogen**.
-2. Bogen wählen: „Fragebogen 1 – Baseline“, „Kurzbogen Gewöhnung“ (Einführung) oder „Fragebogen 2 – Ende Regelbetrieb“.
+2. Bogen wählen: „Fragebogen 1 – Baseline“ oder „Fragebogen 2 – Abschluss“.
 3. Studien-Code und Bereich wählen. Danach entweder:
    - **Ausfüllen durch die teilnehmende Person:** Gerät übergeben. Die Person tippt **Start**, beantwortet die
      Seiten und gibt das Gerät zurück. Zurück in Ihre Ansicht kommen Sie auf der Dankeseite mit **Zurück zur

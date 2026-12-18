@@ -142,7 +142,7 @@ async function fehlendeAngabe(app, roh, e, zurueck) {
 /** Abschnitt eines abgeschlossenen Fragebogens auf Papier nachtragen (Korrekturauftrag A2). */
 async function abschnittNachtragen(app, e) {
   const b = bogenNach(FRAGEBOGEN_DEFINITION, e.art);
-  const s = auswahl('nachtrag-abschnitt', b.abschnitte.map((a) => ({ code: a.id, label: `${a.id} ${a.titel}` })));
+  const s = auswahl('nachtrag-abschnitt', b.abschnitte.filter((a) => a.items.some((it) => !it.entfernt)).map((a) => ({ code: a.id, label: `${a.nr ?? a.id} ${a.titel}` })));
   const datum = el('input', { type: 'date', 'data-test': 'nachtrag-datum' });
   const r = await formular('Abschnitt nachtragen (Papier)', {
     felder: [

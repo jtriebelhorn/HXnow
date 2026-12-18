@@ -174,6 +174,13 @@ describe('Studienübersicht', () => {
     assert.ok(f.some((x) => x.text.startsWith('FB1 von P002 offen')));
     assert.ok(!f.some((x) => x.text.startsWith('FB1 von P001')));
   });
+  test('Kurzbogen entfallen: Einführung ohne Fragebogen ist weder fällig noch gelb/rot', () => {
+    for (const jetzt of ['2026-12-12T12:00:00+01:00', '2027-01-20T12:00:00+01:00']) {
+      const u = probandenUebersicht(d, { ziel: 5, jetzt: T(jetzt) });
+      assert.ok(u.every((x) => x.phasen.einfuehrung.ampel === 'gruen'));
+      assert.ok(!faelligListe(u).some((x) => /KB|null|Einführung/.test(x.text)));
+    }
+  });
   test('Verteilung nur über alle Probanden, nach Kontext, Dienst, Tageszeit', () => {
     const v = verteilung(d.logbuch, d.aenderungen);
     assert.equal(v.PRE.anzahl, 3);

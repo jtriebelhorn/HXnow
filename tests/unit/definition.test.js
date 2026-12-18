@@ -8,8 +8,9 @@ import { leseSpezifikation, optionenAus, bedingung, autoAus, skalaAus, backticks
 
 const lies = (pfad) => readFileSync(new URL(pfad, import.meta.url), 'utf8');
 const QUELLE = (datei) => new URL(`../../docs/quellen/${datei}`, import.meta.url);
-const SPEZ = { FB1: 'FB1_Baseline_v0.3.md', FB2: 'FB2_Post_v0.3.md', KB: 'KB_Gewoehnung_v0.3.md' };
-const PAPIER = { FB1: 'FB1_v0.3.txt', FB2: 'FB2_v0.3.txt' };
+// FB2 folgt seit 1.2.0 dem Abschlussfragebogen (eigener Test unten); FB2_Post_v0.3.md bleibt als Quelle von 1.0.0/1.1.0 liegen
+const SPEZ = { FB1: 'FB1_Baseline_v0.3.md', KB: 'KB_Gewoehnung_v0.3.md' };
+const PAPIER = { FB1: 'FB1_v0.3.txt' };
 const norm = (t) => String(t).replace(/\s+/g, ' ').trim();
 
 test('Definition ist gültig: IDs, Typen, Codes, Bedingungen', () => {
@@ -121,7 +122,7 @@ function papier(datei) {
     .replace(/_{3,}/g, '___').replace(/\s+/g, ' ').trim();
 }
 // Auf Papier eigene Zwischenüberschrift, in der App mit der ersten Teilfrage zusammengefasst
-const ZUSAMMENGEFASST = { FB1: ['W4'], FB2: ['W6', 'W7'] };
+const ZUSAMMENGEFASST = { FB1: ['W4'] };
 
 for (const [id, datei] of Object.entries(PAPIER)) {
   test(`${id}: Wortlaut steht so in der Papierfassung, jede Fragenummer kommt genau einmal vor`, () => {
@@ -146,6 +147,40 @@ for (const [id, datei] of Object.entries(PAPIER)) {
     assert.deepEqual(fehlt, []);
   });
 }
+
+test('FB2 = Abschlussfragebogen v0.4: Teile, Nummern in Reihenfolge, Wortlaut und Antworten wie im Papierbogen', () => {
+  const b = bogen(DEF, 'FB2');
+  const roh = lies('../../docs/quellen/FB2_Abschluss_v0.4.txt');
+  const q = papier('FB2_Abschluss_v0.4.txt');
+  const aktiv = items(b);
+  const fragen = aktiv.filter((it) => it.typ !== 'info');
+  assert.ok(fragen.every((it) => it.nr), 'jede Frage hat eine angezeigte Nummer');
+  // A6 und A8 sind auf Papier nur Überschriften der Teilfragen
+  const nummern = [...roh.matchAll(/^\s*(?:•\s*)?([A-H]\d+[a-e]?)\.?\s\S/gm)].map((m) => m[1]).filter((n) => !['A6', 'A8'].includes(n));
+  assert.deepEqual(fragen.map((it) => it.nr), nummern);
+  const teile = [...roh.matchAll(/^Teil ([A-H]): (.+)$/gm)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(b.abschnitte.filter((a) => a.items.some((it) => !it.entfernt)).map((a) => [a.nr, a.titel]), teile);
+
+  const texte = [b.einleitung, b.abschluss, `Bearbeitungszeit ca. ${b.dauerMin} Minuten`];
+  for (const it of aktiv.filter((x) => !['W_EINL', 'A_INFO'].includes(x.id))) {
+    if (it.hinweis && it.typ === 'zahl') texte.push(it.hinweis);
+    texte.push(...it.text.split(/(?<=[.?:])\s+/));
+    for (const [, l] of [...(it.optionen ?? []), ...(it.zusatz ?? [])]) texte.push(l);
+    for (const [, l] of it.zeilen ?? []) texte.push(l);
+    for (const g of it.gruppen ?? []) for (const [, l] of g.optionen) texte.push(l);
+    for (const [w, l] of Object.entries(it.anker ?? {})) texte.push(`${w} = ${l}`);
+  }
+  assert.deepEqual(texte.map(norm).filter((t) => !q.includes(t)), []);
+  const fb1 = items(bogen(DEF, 'FB1'));
+  for (const id of ['W1b', 'W2b', 'W2c']) {
+    const [x, y] = [fb1, aktiv].map((l) => { const { text, optionen, hinweis, min, max } = l.find((it) => it.id === id); return { text, optionen, hinweis, min, max }; });
+    assert.deepEqual(y, x, `${id} wortgleich mit FB1`);
+  }
+  const w3 = (l) => l.find((it) => it.id === 'W3').zeilen;
+  assert.deepEqual(w3(aktiv), w3(fb1), 'A3: gleiche Situationen wie FB1');
+  assert.equal(aktiv.find((it) => it.id === 'B14').text, fb1.find((it) => it.id === 'D14').text, 'C14 wortgleich mit FB1 D14');
+  assert.deepEqual(items(b, { mitEntfernten: true }).filter((it) => it.entferntSeit === '1.2.0').map((it) => it.id), ['W7a', 'W7b', 'C10', 'T1', 'T2', 'T3']);
+});
 
 // ------------------------------------------------------------------ Vergleichbarkeit über die Bögen
 test('Vorher-Nachher: gepaarte Zellen in FB1, KB und FB2 gleich kodiert (nach Umkodierung)', () => {
@@ -179,14 +214,14 @@ test('Zellen: Freitext, Prozentgruppe, Matrix mit einer bzw. mehreren Spalten, w
   assert.ok(z2.W5_1 && z2.W3_01_C && !z2.W5_1_A);
   assert.equal(z2.W5_1.paar, 'FUNK_HAEUF_1');
   assert.deepEqual(z2.W5_7.auto, { wenn: 'W4 = 1', wert: 0 });
-  assert.equal(z2.E1.showIf, '(W5_1 > 0 ODER UNBEKANNT(W5_1)) UND (SKIP_HX != 1 ODER UNBEKANNT(SKIP_HX))');
-  assert.deepEqual(z2.E1.auto, { wenn: 'W5_1 = 0', wert: 9 });
-  assert.deepEqual([z2.T2_1.auto, z2.T1_1.auto, z2.T1_6.auto], [{ wert: 9 }, null, null]);
+  assert.equal(z2.E1.showIf, 'SKIP_HX != 1 ODER UNBEKANNT(SKIP_HX)'); // seit 1.2.0 ohne W5-Filter
+  assert.equal(z2.E1.auto, null);
+  assert.ok(!z2.T1_1 && !z2.C10 && z2.W9b_TXT && z2.N2);
   assert.equal(z2.SKIP_HX.art, 'sprung');
   assert.equal(z2.W1b.showIf, ''); // W1 seit 1.1.0 entfernt
   assert.equal(z2.C1.showIf, '', 'Abschnitt C wird nicht übersprungen');
   assert.deepEqual(zk, ['G1', 'G2_1', 'G2_2', 'G2_3', 'G2_4', 'G2_5', 'G2_6', 'G2_7', 'G3', 'G4']);
-  assert.deepEqual(DEF.boegen.map((b) => alleZellen(b).length), [91, 10, 115]); // 1.1.0: +W1b, W2b, W2c (4 + Freitext), A8b; −W1, W2, A8
+  assert.deepEqual(DEF.boegen.map((b) => alleZellen(b).length), [91, 10, 114]); // 1.2.0 FB2: −16 (W7a/b, C10, T1–T3), +15 (W9a–e, N2, N3)
 });
 
 test('Gepaarte Items unverändert gegenüber dem eingefrorenen Schnappschuss (Plan 4.4)', () => {

@@ -275,7 +275,7 @@ export function fuehreZusammen(dateien, { def, schema, jetzt = Date.now() }) {
     const x = u.phasen[p.id];
     return [u.t.pseudonym, u.t.bereich ?? '', u.t.status, p.id, u.daten[p.von] ?? '', p.bis === 'ende' ? u.daten.ende ?? '' : u.daten[p.bis] ?? '',
       tag(x.tatsaechlich?.von), tag(x.tatsaechlich?.bis), x.ziel ?? '', p.blockPhase ? x.bloecke : '', p.blockPhase ? x.ungueltig : '', p.blockPhase ? x.minuten : '',
-      p.blockPhase ? x.versuche : '', p.bogen, x.bogen ? 1 : 0, x.bogen ? tag(x.bogen.startTs) : ''];
+      p.blockPhase ? x.versuche : '', p.bogen ?? '', p.bogen ? (x.bogen ? 1 : 0) : '', x.bogen ? tag(x.bogen.startTs) : ''];
   }));
   ausgaben.push({
     name: 'phasen.csv',

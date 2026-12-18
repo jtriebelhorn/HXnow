@@ -1,0 +1,616 @@
+HX Now – Abschlussfragebogen (Bogen 2, Entwurf v0.4)
+Einleitung
+Studien-Code: ________  Datum: ____.____.20____  Bereich: ☐ Nephrologie ☐ Notaufnahme ☐ Sonstiges: ________
+Bearbeitungszeit ca. 15 Minuten. Bitte kreuzen Sie pro Zeile eine Antwort an, sofern nicht anders angegeben. Es gibt keine richtigen oder falschen Antworten. Ausgewertet wird die Gruppe, nicht die einzelne Person.
+Der Bezugszeitraum steht jeweils am Anfang eines Abschnitts: Teil A bezieht sich auf die letzten 14 Tage, die übrigen Teile auf Ihre gesamte Erfahrung mit HX Now.
+Teil A: Die letzten 14 Tage
+A1 An wie vielen Tagen haben Sie in den letzten 14 Tagen gearbeitet? ______ Arbeitstage (bei 0 weiter mit Teil B)
+Urlaub, freie Tage und Krankheit zählen nicht.
+A2 Wie viele Dienste über die reguläre Arbeitszeit hinaus hatten Sie in diesem Zeitraum? ______ Dienste (bei 0 weiter mit A3)
+z. B. 24-Stunden-, Bereitschafts- oder Nachtdienst; ein 24-Stunden-Dienst zählt als ein Dienst.
+A2a Welche Art von Diensten waren das? (Mehrfachauswahl möglich)
+☐ 24-Stunden-Dienst ☐ Bereitschaftsdienst ☐ Nachtdienst ☐ Sonstige: ________
+Informationsbedarf abseits eines PCs: Sie benötigten eine patientenbezogene Information (z. B. Laborwert, Befund, Bildgebung, Medikation), während kein stationärer Arbeitsplatz-PC unmittelbar erreichbar war. Sofort vor Ort: ohne Ortswechsel, Anruf oder Aufschub, z. B. über HX Now, einen Visitenwagen oder Papierunterlagen.
+A3 Bitte geben Sie für jede Situation an, wie oft in den letzten 14 Tagen Informationsbedarf abseits eines PCs entstand (A), wie Sie ihn überwiegend gelöst haben (B) und ob Sie dabei HX Now genutzt haben (C).
+(B und C bei „0“ leer lassen)
+Situation
+A  Wie oft? (letzte 14 Tage)
+B  Wie überwiegend gelöst? (eine Antwort)
+C  HX Now genutzt?
+
+0
+1–3
+4–10
+11–20
+> 20
+sofort vor Ort
+Weg zum PC
+Anruf / Rück-frage
+Auf-schub
+Ver-zicht
+nie
+teils
+meist
+1. Auf Wegstrecken (Flur, zwischen Stationen)
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+2. In Wartesituationen (z. B. Aufzug, vor Untersuchung)
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+3. Am Patientenbett / im Patientenzimmer
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+4. Während der Visite
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+5. Bei der Übergabe
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+6. Im Behandlungsbereich der Notaufnahme
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+7. Außerhalb des eigenen Bereichs (z. B. Konsil, andere Station)
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+8. In Pausen
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+9. Im Dienst außerhalb der regulären Arbeitszeit (24-Stunden-, Bereitschafts- oder Nachtdienst)
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+10. Vor Dienstbeginn oder nach Dienstende
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+A4 Wie oft hatten Sie in den letzten 14 Tagen ein Gerät mit HX Now bei sich?
+☐ nie ☐ selten ☐ meistens ☐ immer
+A5 Wie oft haben Sie die folgenden Funktionen in den letzten 14 Tagen genutzt?
+Funktion
+nie
+1–3×
+4–10×
+11–20×
+> 20×
+1. Krankenakte / Verlauf einsehen
+☐
+☐
+☐
+☐
+☐
+2. Laborwerte einsehen
+☐
+☐
+☐
+☐
+☐
+3. Bildgebung (PACS-Viewer)
+☐
+☐
+☐
+☐
+☐
+4. PMDs bearbeiten
+☐
+☐
+☐
+☐
+☐
+5. Fotodokumentation
+☐
+☐
+☐
+☐
+☐
+6. Dokumentenscan
+☐
+☐
+☐
+☐
+☐
+7. Sprachgestützte Dokumentation
+☐
+☐
+☐
+☐
+☐
+A6 Denken Sie an den Informationsbedarf abseits eines PCs, der in den letzten 14 Tagen am häufigsten vorkam. (falls in A3 überall „0“: weiter mit A7)
+	•	A6a Welche Information wurde am häufigsten benötigt? (eine Antwort) ☐ Laborwerte ☐ Befunde/Bildgebung ☐ Vorbefunde/Arztbriefe ☐ Medikation ☐ Verlauf/Kurve ☐ Sonstiges: ________
+	•	A6b Wo entstand dieser Bedarf meistens? (eine Antwort) ☐ Flur/Wegstrecke ☐ Patientenzimmer ☐ Visite ☐ Übergabe ☐ Behandlungsbereich Notaufnahme ☐ anderer Bereich ☐ Bereitschafts-/Nachtdienst
+	•	A6c Wie haben Sie ihn meistens gelöst? (eine Antwort) ☐ mit HX Now ☐ anders vor Ort (z. B. Visitenwagen) ☐ Weg zum PC ☐ Anruf / Rückfrage ☐ aufgeschoben ☐ verzichtet → A6d überspringen
+	•	A6d Wie lange dauerte es typischerweise, bis Sie die Information hatten? ☐ sofort ☐ < 5 Minuten ☐ 5–30 Minuten ☐ > 30 Minuten ☐ gar nicht
+A7 Denken Sie an die Situation, in der Sie HX Now in den letzten 14 Tagen am häufigsten genutzt haben: Was hätten Sie ohne HX Now meistens getan? (eine Antwort; nur wenn in A5 mindestens eine Funktion genutzt)
+☐ Weg zum PC ☐ Anruf / Rückfrage ☐ aufgeschoben ☐ verzichtet ☐ anders vor Ort gelöst (z. B. Visitenwagen)
+A8 Dienste über die reguläre Arbeitszeit hinaus (nur wenn Sie in A2 mindestens einen Dienst angegeben haben)
+	•	A8a In wie vielen dieser Dienste haben Sie HX Now genutzt? ☐ in keinem ☐ in einzelnen ☐ in den meisten ☐ in jedem
+	•	A8b Wofür haben Sie HX Now in diesen Diensten genutzt? (Mehrfachauswahl) ☐ Laborwerte oder Befunde nach einem Anruf nachsehen ☐ Bildgebung ansehen ☐ Vorbefunde/Arztbriefe bei einer Aufnahme ☐ Verlauf/Kurve ☐ Dokumentation (PMD, Sprache) ☐ Foto/Scan ☐ Sonstiges: ________
+	•	A8c Wo waren Sie dabei meistens? (eine Antwort) ☐ auf einer anderen Station ☐ in der Notaufnahme ☐ unterwegs zwischen Bereichen ☐ im Dienstzimmer ☐ Sonstiges: ________
+	•	A8d Was hätten Sie ohne HX Now in diesen Diensten meistens getan? ☐ Weg zum PC ☐ Anruf / Rückfrage ☐ aufgeschoben ☐ verzichtet ☐ anders vor Ort gelöst
+	•	A8e Wie hilfreich war HX Now in diesen Diensten im Vergleich zur regulären Arbeitszeit? ☐ weniger hilfreich ☐ gleich ☐ hilfreicher ☐ kann ich nicht beurteilen
+A9 Möchten Sie etwas zu den letzten 14 Tagen anmerken? (Freitext, optional)
+______________________________________________________________________
+______________________________________________________________________
+Teil B: Gebrauchstauglichkeit (System Usability Scale, SUS)
+Bitte beziehen Sie sich auf Ihre gesamte Erfahrung mit HX Now.
+1 = stimme gar nicht zu · 2 = stimme nicht zu · 3 = unentschieden · 4 = stimme eher zu · 5 = stimme voll zu
+Aussage
+1
+2
+3
+4
+5
+B1. Ich denke, dass ich HX Now gerne häufig benutzen würde.
+☐
+☐
+☐
+☐
+☐
+B2. Ich fand HX Now unnötig komplex.
+☐
+☐
+☐
+☐
+☐
+B3. Ich fand HX Now einfach zu benutzen.
+☐
+☐
+☐
+☐
+☐
+B4. Ich glaube, ich würde die Hilfe einer technisch versierten Person benötigen, um HX Now benutzen zu können.
+☐
+☐
+☐
+☐
+☐
+B5. Ich fand, die verschiedenen Funktionen in HX Now waren gut integriert.
+☐
+☐
+☐
+☐
+☐
+B6. Ich denke, HX Now enthielt zu viele Inkonsistenzen.
+☐
+☐
+☐
+☐
+☐
+B7. Ich kann mir vorstellen, dass die meisten Menschen den Umgang mit HX Now sehr schnell lernen.
+☐
+☐
+☐
+☐
+☐
+B8. Ich fand HX Now sehr umständlich zu nutzen.
+☐
+☐
+☐
+☐
+☐
+B9. Ich fühlte mich bei der Benutzung von HX Now sicher.
+☐
+☐
+☐
+☐
+☐
+B10. Ich musste eine Menge lernen, bevor ich anfangen konnte, HX Now zu verwenden.
+☐
+☐
+☐
+☐
+☐
+Teil C: Akzeptanz (Technologieakzeptanzmodell, TAM)
+Bitte beziehen Sie sich auf Ihre gesamte Erfahrung mit HX Now.
+1 = stimme gar nicht zu · 4 = teils/teils · 7 = stimme voll zu
+Wahrgenommene Nützlichkeit
+Aussage
+1
+2
+3
+4
+5
+6
+7
+C1. Mit HX Now kann ich meine Aufgaben schneller erledigen.
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+C2. HX Now verbessert die Qualität meiner Arbeit.
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+C3. HX Now steigert meine Produktivität.
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+C4. HX Now steigert meine Effektivität bei der Arbeit.
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+C5. HX Now erleichtert meine Arbeit.
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+C6. HX Now ist für meine Arbeit nützlich.
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+Wahrgenommene Benutzerfreundlichkeit
+Aussage
+1
+2
+3
+4
+5
+6
+7
+C7. Den Umgang mit HX Now zu erlernen, ist für mich leicht.
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+C8. Es ist leicht, mit HX Now das zu erreichen, was ich möchte.
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+C9. Die Bedienung von HX Now ist klar und verständlich.
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+C10. HX Now ist flexibel in der Bedienung.
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+C11. Es ist leicht, im Umgang mit HX Now geübt zu werden.
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+C12. HX Now ist einfach zu bedienen.
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+Nutzungsabsicht
+Aussage
+1
+2
+3
+4
+5
+6
+7
+C13. Ich beabsichtige, HX Now weiterhin regelmäßig zu nutzen.
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+C14. Ich werde HX Now nutzen, wann immer es sinnvoll ist.
+☐
+☐
+☐
+☐
+☐
+☐
+☐
+Teil D: Veränderung Ihrer Arbeitsweise
+Wie hat sich seit der Einführung von HX Now Folgendes bei Ihnen verändert?
+1 = deutlich weniger · 2 = etwas weniger · 3 = unverändert · 4 = etwas mehr · 5 = deutlich mehr
+Bereich
+1
+2
+3
+4
+5
+D1. Zeit am stationären Arbeitsplatz-PC
+☐
+☐
+☐
+☐
+☐
+D2. Wege zu einem PC, um Informationen nachzusehen
+☐
+☐
+☐
+☐
+☐
+D3. Telefonische Rückfragen zu Patienteninformationen
+☐
+☐
+☐
+☐
+☐
+D4. Aufgeschobene Aufgaben wegen fehlender Information
+☐
+☐
+☐
+☐
+☐
+D5. Zeit am Patientenbett
+☐
+☐
+☐
+☐
+☐
+D6. Aufwand für Dokumentation
+☐
+☐
+☐
+☐
+☐
+D7. Unterbrechungen meiner Arbeit
+☐
+☐
+☐
+☐
+☐
+D8. Arbeitsbelastung insgesamt
+☐
+☐
+☐
+☐
+☐
+Teil E: Nutzung insgesamt
+E1 Wie häufig haben Sie HX Now insgesamt genutzt?
+☐ nie ☐ seltener als wöchentlich ☐ wöchentlich ☐ täglich ☐ mehrmals täglich
+E2 Hat sich Ihre Nutzung von HX Now in den Wochen seit der Einführung verändert?
+☐ deutlich abgenommen ☐ etwas abgenommen ☐ gleich geblieben ☐ etwas zugenommen ☐ deutlich zugenommen
+E3 Wie sehr würde Ihnen HX Now fehlen, wenn es nicht mehr zur Verfügung stünde?
+☐ gar nicht ☐ wenig ☐ etwas ☐ stark ☐ sehr stark
+Teil F: Nutzen der Funktionen
+Wie nützlich waren diese Funktionen für Ihre Arbeit?
+1 = gar nicht nützlich · 5 = sehr nützlich
+Funktion
+1
+2
+3
+4
+5
+nicht genutzt
+F1. Krankenakte / Verlauf einsehen
+☐
+☐
+☐
+☐
+☐
+☐
+F2. Laborwerte einsehen
+☐
+☐
+☐
+☐
+☐
+☐
+F3. Bildgebung (PACS-Viewer)
+☐
+☐
+☐
+☐
+☐
+☐
+F4. PMDs bearbeiten (z. B. Basisanamnese, Konsil)
+☐
+☐
+☐
+☐
+☐
+☐
+F5. Fotodokumentation
+☐
+☐
+☐
+☐
+☐
+☐
+F6. Dokumentenscan
+☐
+☐
+☐
+☐
+☐
+☐
+F7. Sprachgestützte Dokumentation
+☐
+☐
+☐
+☐
+☐
+☐
+Teil G: Erreichbarkeit und IT-Belastung
+1 = stimme gar nicht zu · 2 = stimme eher nicht zu · 3 = teils/teils · 4 = stimme eher zu · 5 = stimme voll zu
+Aussage
+1
+2
+3
+4
+5
+G1. Durch die Möglichkeit, jederzeit auf Patientendaten zuzugreifen, fällt es mir schwerer, in Pausen und nach Dienstende abzuschalten.
+☐
+☐
+☐
+☐
+☐
+G2. Die IT-Systeme, mit denen ich arbeite, verursachen mir Stress.
+☐
+☐
+☐
+☐
+☐
+Teil H: Offene Fragen
+Alle Angaben sind freiwillig.
+H1 In welchen Situationen hat Ihnen HX Now am meisten geholfen?
+______________________________________________________________________
+______________________________________________________________________
+______________________________________________________________________
+______________________________________________________________________
+H2 Was hat die Nutzung von HX Now erschwert oder verhindert?
+______________________________________________________________________
+______________________________________________________________________
+______________________________________________________________________
+______________________________________________________________________
+H3 Was sollte an HX Now oder an der Einführung verbessert werden?
+______________________________________________________________________
+______________________________________________________________________
+______________________________________________________________________
+______________________________________________________________________
+H4 Sonstige Anmerkungen
+______________________________________________________________________
+______________________________________________________________________
+______________________________________________________________________
+Vielen Dank für Ihre Teilnahme!

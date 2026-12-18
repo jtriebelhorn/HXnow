@@ -132,25 +132,30 @@ test('Unterbrechung: Neustart mitten im Bogen → Fortsetzen an derselben Stelle
 test('Papier-Nacherfassung: ohne Übergabe, Modus und Datum im Export', async ({ page }) => {
   await mockeTeilen(page, 'erfolg');
   await oeffne(page);
-  await vorbereiten(page, { bogen: 'KB', code: 'P052', modus: 'PAPIER', datum: '2026-11-30' });
-  await expect(page.locator('[data-test=fb-fortschritt]')).toHaveText('Abschnitt 1 von 1');
-  await page.click('[data-test=fb-G1-3]');
-  await page.click('[data-test=fb-G2_1-2]');
-  await weiter(page);
-  await expect(page.locator('[data-test=fb-danke]')).toContainText('Vielen Dank!');
+  await vorbereiten(page, { bogen: 'FB2', code: 'P052', modus: 'PAPIER', datum: '2026-11-30' });
+  await expect(page.locator('[data-test=fb-fortschritt]')).toHaveText('Abschnitt 1 von 8');
+  await page.fill('[data-test=fb-W1b]', '5'); await page.locator('[data-test=fb-W1b]').blur();
+  await page.click('[data-test=fb-W4-3]');
+  await page.click('[data-test=fb-W5_1-2]');
+  for (let i = 1; i <= 8; i++) {
+    await expect(page.locator('[data-test=fb-fortschritt]')).toHaveText(`Abschnitt ${i} von 8`);
+    await weiter(page);
+  }
+  await expect(page.locator('[data-test=fb-danke]')).toContainText('Vielen Dank für Ihre Teilnahme!');
   await page.locator('[data-test=fb-zurueck-halten]').dispatchEvent('pointerdown');
   await page.clock.fastForward(2100);
   await page.click('[data-test=exportieren]');
   const [datei] = await geteilt(page);
-  expect(datei.name).toMatch(/^HXNOW_FB_KB_P052_/);
-  expect(datei.text).toContain(';KB;P052;NEPH;PAPIER;2026-11-30;');
-  expect(datei.text.split('\r\n').filter(Boolean)).toHaveLength(11);
+  expect(datei.name).toMatch(/^HXNOW_FB_FB2_P052_/);
+  expect(datei.text).toContain(';FB2;P052;NEPH;PAPIER;2026-11-30;');
+  expect(datei.text.split('\r\n').filter(Boolean)).toHaveLength(115); // Kopf + 114 Zellen
 });
 
-test('FB2 freigegeben (Definition 1.1.0): echter Code möglich; weiche Sprungregel bei Nichtnutzung', async ({ page }) => {
+test('FB2 freigegeben (Abschlussfragebogen, Definition 1.2.0): echter Code möglich; weiche Sprungregel bei Nichtnutzung', async ({ page }) => {
   await oeffne(page);
   await page.click('[data-test=neuer-fragebogen]');
   await expect(page.locator('[data-test=fb-bogen-FB2]')).not.toContainText('Entwurf');
+  await expect(page.locator('[data-test=fb-bogen-KB]')).toHaveCount(0); // Kurzbogen entfallen
   await page.click('[data-test=fb-bogen-FB2]');
   await waehleCode(page, 'P053');
   await page.click('[data-test=fb-bereich-NEPH]');
@@ -164,5 +169,45 @@ test('FB2 freigegeben (Definition 1.1.0): echter Code möglich; weiche Sprungreg
   await expect(page.locator('[data-test=fb-sprung]')).toBeVisible();
   await page.click('[data-test=fb-SKIP_HX-1]');
   await weiter(page);
-  await expect(page.locator('[data-test=fb-abschnitt]')).toContainText('C'); // A, B, E, T übersprungen
+  await expect(page.locator('[data-test=fb-abschnitt]')).toHaveText('D  Veränderung Ihrer Arbeitsweise'); // B, C, F übersprungen; Nummern wie auf Papier
+});
+
+test('FB2 Abschlussfragebogen: Dienste (A8), Teile A–H mit Papiernummern, Export mit neuen Fragen', async ({ page }) => {
+  await mockeTeilen(page, 'erfolg');
+  await oeffne(page);
+  await vorbereiten(page, { bogen: 'FB2', code: 'P054' });
+  await page.click('[data-test=fb-start]');
+  await expect(page.locator('[data-test=fb-fortschritt]')).toHaveText('Abschnitt 1 von 8');
+  await expect(page.locator('[data-test=fb-einleitung]')).toContainText('Bearbeitungszeit ca. 15 Minuten.');
+  await page.fill('[data-test=fb-W1b]', '8'); await page.locator('[data-test=fb-W1b]').blur();
+  await expect(page.locator('[data-item=W9a]')).toHaveCount(0);
+  await page.fill('[data-test=fb-W2b]', '2'); await page.locator('[data-test=fb-W2b]').blur();
+  await expect(page.locator('[data-item=W9a] .frage-nr')).toHaveText('A8a');
+  await expect(page.locator('[data-item=W9b]')).toHaveCount(0);
+  await page.click('[data-test=fb-W9a-3]');
+  await page.click('[data-test=fb-W9b_1]');
+  await page.click('[data-test=fb-W9b_9]');
+  await page.fill('[data-test=fb-W9b_TXT]', 'Konsil'); await page.locator('[data-test=fb-W9b_TXT]').blur();
+  await page.click('[data-test=fb-W9c-4]');
+  await page.click('[data-test=fb-W9d-1]');
+  await page.click('[data-test=fb-W9e--99]');
+  await expect(page.locator('[data-test=fb-W9e--99]')).toHaveAttribute('aria-pressed', 'true');
+  const teile = [];
+  for (let i = 0; i < 8; i++) {
+    await expect(page.locator('[data-test=fb-fortschritt]')).toHaveText(`Abschnitt ${i + 1} von 8`); // Seitenwechsel abwarten
+    teile.push((await page.locator('[data-test=fb-abschnitt]').textContent())[0]);
+    if (teile[i] === 'E') await page.click('[data-test=fb-N3-4]');
+    if (teile[i] === 'F') await page.click('[data-test=fb-E1-9]');
+    await weiter(page);
+  }
+  expect(teile.join('')).toBe('ABCDEFGH');
+  await page.locator('[data-test=fb-zurueck-halten]').dispatchEvent('pointerdown');
+  await page.clock.fastForward(2100);
+  await page.click('[data-test=exportieren]');
+  const [datei] = await geteilt(page);
+  const zeilen = datei.text.replace(/^\uFEFF/, '').split('\r\n').filter(Boolean).map((z) => z.split(';'));
+  const kopf = zeilen.shift();
+  const wert = (id) => { const z = zeilen.find((x) => x[kopf.indexOf('item_id')] === id); return z && z[kopf.indexOf('wert')]; };
+  expect(['W9a', 'W9b_1', 'W9b_2', 'W9b_9', 'W9c', 'W9d', 'W9e', 'N3', 'E1'].map(wert)).toEqual(['3', '1', '0', '1', '4', '1', '-99', '4', '9']);
+  expect(wert('T3')).toBeUndefined();
 });

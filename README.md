@@ -4,8 +4,8 @@ Progressive Web App für die Time-Motion-Studie „HX Now im Klinikalltag“. Re
 kein Backend, keine externen Abhängigkeiten zur Laufzeit. Verbindliche Spezifikation:
 [docs/ENTWICKLUNGSPLAN.md](docs/ENTWICKLUNGSPLAN.md).
 
-Stand 1.3.0: Beobachtung nach [Kodierhandbuch 2.0](docs/KODIERHANDBUCH_v2.0.md) und Kodierschema 2.2
-(Festschreibung 09.11.2026 mit 1.0; seitdem T11 Diagnostik/Intervention), Fragebögen FB1, Kurzbogen und FB2 (Definition 1.1.0), Exportformat 1.2, Teilnehmerliste und Logbuch mit Studienübersicht, Updates mit Migration, Sicherung nach jeder Sitzung,
+Stand 1.4.0: Beobachtung nach [Kodierhandbuch 2.0](docs/KODIERHANDBUCH_v2.0.md) und Kodierschema 2.2
+(Festschreibung 09.11.2026 mit 1.0; seitdem T11 Diagnostik/Intervention), Fragebögen FB1 und FB2 (Definition 1.2.0: Abschlussfragebogen), Exportformat 1.2, Teilnehmerliste und Logbuch mit Studienübersicht, Updates mit Migration, Sicherung nach jeder Sitzung,
 Wiederherstellen, Korrekturen (ohne PIN), Widerruf und Zusammenführungstool. Pläne: [docs/plaene/](docs/plaene/);
 abgestimmte Abweichungen: [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md).
 
@@ -86,6 +86,8 @@ gleich lesbar, auch wenn die App weiterentwickelt wird:
 - Inhaltliche Änderung einer Frage: `v` des Items erhöhen. Jede Änderung der Definition: `definitionVersion` erhöhen
   (SemVer, festgeschrieben ab 1.0.0) und `npm run codebuch` ausführen. Ändert sich ein gepaartes Item, schlägt der
   Schnappschuss-Test an (`npm run codebuch -- --snapshot` nur nach bewusster Prüfung).
+- `nr` ist nur die angezeigte Nummer (FB2 zählt wie der Papierbogen: A1 … H4); Daten, Export und Auswertung nutzen
+  immer die ID. Die Zuordnung steht im Codebuch (Spalte `nr`).
 - Ein Bogen mit `status: 'entwurf'` ist nur mit dem Test-Code möglich.
 - Studien-Codes: frei wählbare Pseudonyme (2–20 Zeichen A–Z, 0–9, Bindestrich), keine Klarnamen; Test-Code `P000`;
   die Zuordnung zu Personen liegt nur auf Papier.

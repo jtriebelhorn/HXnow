@@ -43,7 +43,7 @@ export function zellen(it, b = null) {
   const skip = b ? nichtUebersprungen(b, it.abschnitt) : '';
   const sichtbar = und(it.showIf, skip);
   const basis = {
-    itemId: it.id, abschnitt: it.abschnitt, v: it.v, typ: it.typ, optionen: it.optionen ?? null,
+    itemId: it.id, nr: it.nr ?? it.id, abschnitt: it.abschnitt, v: it.v, typ: it.typ, optionen: it.optionen ?? null,
     min: it.min ?? null, max: it.max ?? null, skala: it.skala ?? '', umpolen: Boolean(it.umpolen),
     zusatz: it.zusatz ?? null, paar: it.paar ?? '', paarUmkodierung: it.paarUmkodierung ?? null,
     entfernt: Boolean(it.entfernt), auto: it.auto ?? null, art: 'wert',
@@ -101,7 +101,7 @@ export function zellen(it, b = null) {
 /** Zellen der weichen Sprungregeln eines Bogens (Antwort 1 = überspringen, 2 = nicht überspringen). */
 export function sprungZellen(b) {
   return (b.softSkips ?? []).map((s) => ({
-    id: s.id, itemId: s.id, abschnitt: s.nachAbschnitt, v: 1, typ: 'einfach', text: s.text,
+    id: s.id, itemId: s.id, nr: s.id, abschnitt: s.nachAbschnitt, v: 1, typ: 'einfach', text: s.text,
     optionen: [[1, 'ja, überspringen'], [2, 'nein']], min: null, max: null, skala: '', umpolen: false, zusatz: null,
     paar: '', paarUmkodierung: null, entfernt: false, auto: null, showIf: s.wenn, art: 'sprung',
   }));

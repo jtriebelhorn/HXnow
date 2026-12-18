@@ -97,34 +97,44 @@ describe('FB1-Regeln', () => {
 });
 
 describe('FB2-Regeln', () => {
-  test('W5 bei „Gerät nie dabei“ automatisch 0; E bei nicht genutzter Funktion automatisch 9, sonst sichtbar', () => {
+  test('W5 bei „Gerät nie dabei“ automatisch 0; E (gesamte Erfahrung) immer sichtbar', () => {
     let s = st(FB2, { W1b: 5, W4: 1 });
     assert.deepEqual(z(s, 'W5_1'), [false, 0, 'automatisch']);
-    assert.deepEqual(z(s, 'E1'), [false, 9, 'automatisch']);
+    assert.equal(z(s, 'E1')[0], true);
     s = st(FB2, { W1b: 5, W4: 3, W5_1: 0, W5_2: 2 });
-    assert.deepEqual([z(s, 'E1'), z(s, 'E2')[0], z(s, 'E3')[0]], [[false, 9, 'automatisch'], true, true]);
+    assert.deepEqual([z(s, 'E1')[0], z(s, 'E2')[0], z(s, 'E3')[0]], [true, true, true]);
     assert.equal(st(FB2, { W1b: 0 }).zellen.get('E1').sichtbar, true, 'W1b = 0: W5 unbekannt → E sichtbar');
   });
-  test('T2-Zeilen: ausgeblendet = nicht genutzt (9); T1 Zeile 6 nur bei Spracherkennung', () => {
-    const s = st(FB2, { W1b: 5, W4: 3, W5_7: 0, W5_3: 2 });
-    assert.deepEqual([z(s, 'T2_1'), z(s, 'T2_2')[0], z(s, 'T1_6')], [[false, 9, 'automatisch'], true, [false, -88, 'gefiltert']]);
+  test('W9 (A8) nur mit Diensten; W9b–d nur, wenn HX Now im Dienst genutzt wurde; W9e immer im Dienst', () => {
+    const an = (o) => ['W9a', 'W9b_1', 'W9c', 'W9d', 'W9e'].map((id) => st(FB2, o).zellen.get(id).sichtbar);
+    assert.deepEqual(an({ W1b: 5, W2b: 0 }), [false, false, false, false, false]);
+    assert.deepEqual(an({ W1b: 0, W2b: 2 }), [false, false, false, false, false]);
+    assert.deepEqual(an({ W1b: 5 }), [false, false, false, false, false]);
+    assert.deepEqual(an({ W1b: 5, W2b: 2 }), [true, false, false, false, true]);
+    assert.deepEqual(an({ W1b: 5, W2b: 2, W9a: 1 }), [true, false, false, false, true]);
+    assert.deepEqual(an({ W1b: 5, W2b: 2, W9a: 2 }), [true, true, true, true, true]);
+    assert.deepEqual(z(st(FB2, { W1b: 5, W2b: 2, W9e: -99 }), 'W9e'), [true, -99, 'keine_angabe']);
   });
-  test('W6c verzichtet (6) → W6d automatisch „gar nicht“; W7 nur bei HX-Nutzung; Zeile 9 nach W2', () => {
+  test('Bogen mit Definition 1.1.0: entfernte Fragen (T, C10, W7a) bleiben lesbar, neue gelten als nicht gestellt', () => {
+    const s = berechneStand(FB2, ant({ W1b: 5, W4: 3, W5_1: 2, T3: 8, C10: 1, W7a: 1 }), { definitionVersion: '1.1.0' });
+    assert.deepEqual([z(s, 'T3'), z(s, 'C10'), z(s, 'W7a')], [[true, 8, 'beantwortet'], [true, 1, 'beantwortet'], [true, 1, 'beantwortet']]);
+    assert.equal(s.zellen.get('N2').nichtGestellt, true);
+  });
+  test('W6c verzichtet (6) → W6d automatisch „gar nicht“; W7c nur, wenn eine Funktion genutzt wurde (W5); Zeile 9 nach W2', () => {
     assert.deepEqual(z(st(FB2, { W1b: 5, W3_01_A: 1, W6c: 6 }), 'W6d'), [false, 5, 'automatisch']);
-    assert.equal(st(FB2, { W1b: 5, W4: 3, W5_1: 0 }).zellen.get('W7a').sichtbar, false);
-    assert.equal(st(FB2, { W1b: 5, W4: 3, W5_1: 2 }).zellen.get('W7a').sichtbar, true);
-    assert.equal(st(FB2, { W1b: 5, W3_02_A: 1, W3_02_C: 3 }).zellen.get('W7a').sichtbar, true);
+    assert.equal(st(FB2, { W1b: 5, W4: 3, W5_1: 0 }).zellen.get('W7c').sichtbar, false);
+    assert.equal(st(FB2, { W1b: 5, W4: 3, W5_1: 2 }).zellen.get('W7c').sichtbar, true);
     assert.equal(st(FB2, { W1b: 5, W2b: 0 }).zellen.get('W3_09_A').sichtbar, false);
     assert.equal(st(FB2, { W1b: 5 }).zellen.get('W3_09_A').sichtbar, true);
   });
-  test('Weiche Sprungregel: nur bei offensichtlicher Nichtnutzung; „ja“ blendet A, B, E, T aus, C/F/D bleiben', () => {
+  test('Weiche Sprungregel: nur bei offensichtlicher Nichtnutzung; „ja“ blendet A, B, E aus, C/N/F/D bleiben', () => {
     const nicht = { W1b: 5, W4: 3, ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((k) => [`W5_${k}`, 0])) };
     assert.equal(st(FB2, nicht).zellen.get('SKIP_HX').sichtbar, true);
     assert.equal(st(FB2, { ...nicht, W5_3: 1 }).zellen.get('SKIP_HX').sichtbar, false);
     assert.equal(st(FB2, { ...nicht, W3_01_A: 1, W3_01_C: 2 }).zellen.get('SKIP_HX').sichtbar, false);
     const s = st(FB2, { ...nicht, SKIP_HX: 1 });
-    assert.deepEqual([z(s, 'A1'), z(s, 'B1')[0], z(s, 'T3')[0], z(s, 'C1')[0], z(s, 'F1')[0]], [[false, -88, 'gefiltert'], false, false, true, true]);
-    assert.deepEqual(seiten(FB2, s), ['W', 'C', 'F', 'D']);
+    assert.deepEqual([z(s, 'A1'), z(s, 'B1')[0], z(s, 'E1')[0], z(s, 'C1')[0], z(s, 'F1')[0]], [[false, -88, 'gefiltert'], false, false, true, true]);
+    assert.deepEqual(seiten(FB2, s), ['W', 'C', 'N', 'F', 'D']);
     assert.equal(st(FB2, { ...nicht, SKIP_HX: 2 }).zellen.get('A1').sichtbar, true);
   });
   test('W6c wird in Papierreihenfolge angezeigt', () => {

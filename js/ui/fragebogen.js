@@ -17,12 +17,12 @@ import { formatiereCountdown, uhrzeit, datumLokal } from '../zeit.js';
 
 const HALTEN_MS = 2000;
 
-const BOGEN_NAME = { FB1: 'Fragebogen 1 – Baseline', KB: 'Kurzbogen Gewöhnung', FB2: 'Fragebogen 2 – Ende Regelbetrieb' };
+const BOGEN_NAME = { FB1: 'Fragebogen 1 – Baseline', KB: 'Kurzbogen Gewöhnung', FB2: 'Fragebogen 2 – Abschluss' };
 
-/** Bögen, die in diesem Schema angeboten werden (kodierschema.json `fb.verfuegbar`, sonst alle). */
+/** Bögen, die in diesem Schema angeboten werden (kodierschema.json `fb.verfuegbar`, sonst alle), ohne entfallene. */
 function verfuegbareBoegen(app) {
   const erlaubt = app.schema.fb?.verfuegbar;
-  return DEF.boegen.filter((b) => !Array.isArray(erlaubt) || erlaubt.includes(b.id));
+  return DEF.boegen.filter((b) => !b.entfallen).filter((b) => !Array.isArray(erlaubt) || erlaubt.includes(b.id));
 }
 
 /** Datei, Stand und Logbuch-Eintrag einer Sitzung (synchron, für Teilen in der Nutzergeste). */
@@ -224,7 +224,7 @@ export async function zeigeFbAusfuellen(app, { sitzungId }) {
       nr === 0 && !nachtrag ? el('div', { class: 'fb-einleitung', 'data-test': 'fb-einleitung' },
         el('p', {}, `Bearbeitungszeit ca. ${b.dauerMin} Minuten. ${b.einleitung}`)) : null,
       nachtrag ? el('div', { class: 'banner-test', 'data-test': 'fb-nachtrag' }, `Nachtrag (Papier vom ${sitzung.papierDatum}) zum ${BOGEN_NAME[b.id]} von ${sitzung.pseudonym}`) : null,
-      el('h2', { 'data-test': 'fb-abschnitt' }, `${a.id}  ${a.titel}`),
+      el('h2', { 'data-test': 'fb-abschnitt' }, `${a.nr ?? a.id}  ${a.titel}`),
       items(b).filter((it) => it.abschnitt === seite).map((it) => zeichneItem(it)),
       (b.softSkips ?? []).filter((s) => s.nachAbschnitt === seite).map((s) => zeichneSprung(s)),
       pruefhinweise(b, stand, seite).map((h) => el('p', { class: 'feldfehler', 'data-test': `fb-pruefung-${h.itemId}` }, h.text)),
@@ -279,7 +279,7 @@ export async function zeigeFbAusfuellen(app, { sitzungId }) {
     }
     if (!zellen.some((x) => x.sichtbar)) return null;
     const haupt = e(it.id);
-    const kopf = it.typ === 'zahl' && it.text.includes('___') ? null : el('p', { class: 'frage-text' }, el('span', { class: 'frage-nr' }, it.id), ' ', it.text);
+    const kopf = it.typ === 'zahl' && it.text.includes('___') ? null : el('p', { class: 'frage-text' }, el('span', { class: 'frage-nr' }, it.nr ?? it.id), ' ', it.text);
     let koerper;
     switch (it.typ) {
       case 'einfach': {
@@ -307,7 +307,7 @@ export async function zeigeFbAusfuellen(app, { sitzungId }) {
       case 'zahl': {
         const [vor, nach] = it.text.includes('___') ? it.text.split('___') : [null, null];
         koerper = el('div', { class: 'zahl-zeile' },
-          vor !== null ? el('span', { class: 'frage-text' }, el('span', { class: 'frage-nr' }, it.id), ' ', vor) : null,
+          vor !== null ? el('span', { class: 'frage-text' }, el('span', { class: 'frage-nr' }, it.nr ?? it.id), ' ', vor) : null,
           zahlFeld(haupt.zelle),
           el('span', {}, nach ?? it.einheit ?? ''));
         break;

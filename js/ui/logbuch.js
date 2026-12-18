@@ -71,7 +71,7 @@ export function zeigeStudie(app) {
       : el('table', { class: 'tabelle probanden', 'data-test': 'probanden' },
         el('thead', {}, el('tr', {}, el('th', {}, 'Proband'), el('th', {}, 'Blöcke'), el('th', {}, 'Fragebögen'), el('th', { class: 'zahl' }, ''))),
         el('tbody', {}, uebersicht.map((u) => {
-          const [ba, ei, re] = PHASEN.map((p) => u.phasen[p.id]);
+          const { baseline: ba, regelbetrieb: re } = u.phasen;
           return el('tr', {
             class: `klickbar ampel-${u.t.status === 'aktiv' ? u.ampel : 'grau'}`, 'data-test': `proband-${u.t.pseudonym}`,
             onclick: () => app.zeige('proband', { pseudonym: u.t.pseudonym }),
@@ -80,7 +80,7 @@ export function zeigeStudie(app) {
           el('td', {},
             el('span', { class: `bloecke ampel-zelle-${ba.ampel}`, title: 'Baseline' }, `B ${ba.bloecke}/${ba.ziel}`), ' ',
             el('span', { class: `bloecke ampel-zelle-${re.ampel}`, title: 'Regelbetrieb' }, `R ${re.bloecke}/${re.ziel}`)),
-          el('td', { 'data-test': `boegen-${u.t.pseudonym}` }, [[ba, 'FB1'], [ei, 'KB'], [re, 'FB2']].map(([x, n]) => el('span', {
+          el('td', { 'data-test': `boegen-${u.t.pseudonym}` }, [[ba, 'FB1'], [re, 'FB2']].map(([x, n]) => el('span', {
             class: `bogen-marke${x.bogen ? ' erledigt' : ''}`, title: x.bogen ? `${n} ausgefüllt` : `${n} offen`,
           }, n))),
           el('td', { class: 'zahl pfeil-zelle' }, u.offeneExporte ? el('span', { class: 'marke-offen', title: 'nicht exportiert' }, String(u.offeneExporte)) : '›'));
@@ -167,7 +167,7 @@ function phasenKarte(app, p, x, daten, t) {
       x.pausen ? el('dt', {}, 'Pausen') : null, x.pausen ? el('dd', {}, `${x.pausen} (${Math.round(x.pausenSek / 60)} min)`) : null,
       x.abbrueche.length ? el('dt', {}, 'Abbrüche') : null, x.abbrueche.length ? el('dd', {}, x.abbrueche.map((c) => c ?? '–').join(', ')) : null,
       x.versuche ? el('dt', {}, 'Nicht angetroffen') : null, x.versuche ? el('dd', {}, String(x.versuche)) : null,
-      el('dt', {}, p.bogen), el('dd', { 'data-test': `bogen-${p.id}` }, x.bogen ? `abgeschlossen ${datumDe(x.bogen.startTs)}${x.bogen.erhebungsmodus === 'PAPIER' ? ' (Papier)' : ''}` : 'offen')));
+      p.bogen ? el('dt', {}, p.bogen) : null, p.bogen ? el('dd', { 'data-test': `bogen-${p.id}` }, x.bogen ? `abgeschlossen ${datumDe(x.bogen.startTs)}${x.bogen.erhebungsmodus === 'PAPIER' ? ' (Papier)' : ''}` : 'offen') : null));
 }
 
 function kommentarListe(kommentare) {

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.0 – 18.12.2026
+Abschlussfragebogen v0.4 (Dezember 2026) ersetzt den bisherigen FB2 (ENTSCHEIDUNGEN Nr. 51); **Fragebogen-Definition 1.2.0**,
+Exportformat unverändert 1.2, keine Datenbank-Migration:
+- **Neu:** A8a–e Dienste über die reguläre Arbeitszeit hinaus (IDs W9a–W9e, nur bei Diensten; b–d nur, wenn HX Now dort
+  genutzt wurde), E2 Veränderung der Nutzung (N2), E3 HX Now würde fehlen (N3).
+- **Entfernt** (bleiben im Codebuch): W7a, W7b, C10 (freiwillige Weiternutzung), Abschnitt Technik T1–T3.
+- **Geändert:** A7 (W7c) eigenständig formuliert, nur wenn in A5 eine Funktion genutzt wurde; C13 (B13) „weiterhin
+  regelmäßig“, C14 wortgleich mit FB1 (D14); Teil F (E1–E7) ohne Filter nach A5, weil er sich auf die gesamte Erfahrung bezieht.
+- **Kurzbogen Gewöhnung (KB) entfällt:** nicht mehr wählbar, nicht mehr in Studienübersicht und Fällig-Liste; E2 ersetzt ihn.
+  Schon erhobene Kurzbögen bleiben lesbar, exportierbar und werden im Zusammenführungstool weiter verarbeitet.
+- **Nummern wie auf Papier:** Teile A–H und Fragen A1–H4 werden angezeigt; IDs, Paare mit FB1 und Scores bleiben gleich.
+  Codebuch mit neuer Spalte `nr`.
+- A1, A2, A2a, A3 Zeile 9 und C14 wortgleich mit FB1 1.1.0, in App und Papierbogen v0.4.
+
 ## 1.3.0 – 09.11.2026
 Korrekturauftrag nach dem ersten Erhebungstag, Teil A (ENTSCHEIDUNGEN Nr. 50); **Fragebogen-Definition 1.1.0**,
 **Exportformat 1.2**, keine Datenbank-Migration:

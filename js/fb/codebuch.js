@@ -4,7 +4,7 @@ import { csvText } from '../export.js';
 import { alleZellen } from './definition.js';
 
 export const SPALTEN_CODEBUCH = Object.freeze([
-  'bogen', 'abschnitt', 'item_id', 'v', 'paar', 'typ', 'text', 'optionen', 'min', 'max', 'skala', 'umpolen', 'showIf', 'entfernt',
+  'bogen', 'abschnitt', 'item_id', 'v', 'paar', 'typ', 'text', 'optionen', 'min', 'max', 'skala', 'umpolen', 'showIf', 'entfernt', 'nr',
 ]);
 
 const optionenText = (optionen) => (optionen ? optionen.map(([c, l]) => `${c}=${l}`).join(' | ') : '');
@@ -13,7 +13,7 @@ const optionenText = (optionen) => (optionen ? optionen.map(([c, l]) => `${c}=${
 export function codebuchZeilen(def) {
   return def.boegen.flatMap((b) => alleZellen(b, { mitEntfernten: true }).map((z) => [
     b.id, z.abschnitt, z.id, z.v, z.paar, z.typ, z.text, optionenText([...(z.optionen ?? []), ...(z.zusatz ?? [])]), z.min ?? '', z.max ?? '',
-    z.skala, z.umpolen ? 1 : 0, z.showIf, z.entfernt ? 1 : 0,
+    z.skala, z.umpolen ? 1 : 0, z.showIf, z.entfernt ? 1 : 0, z.nr,
   ]));
 }
 

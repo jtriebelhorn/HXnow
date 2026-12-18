@@ -11,17 +11,20 @@ test('Widerruf P017: Daten gelöscht, P018 unberührt, Protokoll und Logbuch, Ab
   await page.click('[data-test=exportieren]');
   await page.click('[data-test=zur-startseite]');
   const blockDatei = (await geteilt(page))[0];
-  // Kurzbogen auf Papier für P017
+  // Fragebogen 1 auf Papier für P017
   await page.click('[data-test=neuer-fragebogen]');
-  await page.click('[data-test=fb-bogen-KB]');
+  await page.click('[data-test=fb-bogen-FB1]');
   await waehleCode(page, 'P017');
   await page.click('[data-test=fb-bereich-NEPH]');
   await page.click('[data-test=fb-modus-PAPIER]');
   await page.fill('[data-test=fb-papier-datum]', '2026-12-02');
   await page.click('[data-test=fb-vorbereitung-weiter]');
-  await page.click('[data-test=fb-G1-3]');
-  await page.click('[data-test=fb-abschliessen]');
-  if (await page.locator('[data-test=bestaetigen-ja]').count()) await page.click('[data-test=bestaetigen-ja]');
+  await page.click('[data-test=fb-A1-2]');
+  for (let i = 1; i <= 7; i++) {
+    await expect(page.locator('[data-test=fb-fortschritt]')).toHaveText(`Abschnitt ${i} von 7`);
+    await page.locator('[data-test=fb-weiter], [data-test=fb-abschliessen]').click();
+    await page.click('[data-test=bestaetigen-ja]'); // offene Fragen auf jeder Seite
+  }
   await page.locator('[data-test=fb-zurueck-halten]').dispatchEvent('pointerdown');
   await page.clock.fastForward(2100);
   await page.goto('./');

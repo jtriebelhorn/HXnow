@@ -10,7 +10,7 @@
 // freitextBei (→ Zelle <ID>_TXT), min, max, einheit, zeilen [[suffix, beschriftung]], gruppen (Matrix-Spalten,
 // `paarJeZelle`), zeilenShowIf, zeilenAuto, optionShowIf, showIf, auto ({ wenn, wert }: Wert statt −88, wenn das Item
 // ausgeblendet ist und die Bedingung gilt), zusatz (Skala: Antwort außerhalb min–max), validierung, skala (Score),
-// umpolen, paar, paarZeilen (Paar-ID je Matrixzeile), paarUmkodierung (Codes für den Vergleich mit FB1), hinweis, entfernt.
+// nr (angezeigte Nummer, falls anders als die ID), umpolen, paar, paarZeilen (Paar-ID je Matrixzeile), paarUmkodierung (Codes für den Vergleich mit FB1), hinweis, entfernt.
 //
 // Bedingungen: `ID = Wert`, `!=`, `>`, `<`, `>=`, `<=`, `ID IN (a, b)`, `UND`, `ODER`, Klammern,
 // `IRGENDEIN(Muster) > 0`, `ALLE(Muster) = 0`, `UNBEKANNT(ID)` (unbeantwortet oder ausgeblendet). Auswertung: js/fb/filter.js.
@@ -268,42 +268,49 @@ const FB1 = {
 };
 
 // ===================================================================== FB2
-const HX_GENUTZT = 'W1b > 0 UND (IRGENDEIN(W5_*) > 0 ODER IRGENDEIN(W3_*_C) > 1)';
+// Definition 1.2.0: Abschlussfragebogen v0.4 (Dezember 2026, ENTSCHEIDUNGEN Nr. 51). IDs bleiben (Paare mit FB1, ältere Daten);
+// `nr` ist nur die angezeigte Nummer des Papierbogens (Teil A = Abschnitt W, B = A, C = B, D = C, E = N, F = E, G = F, H = D).
+const ABSCHLUSS = '1.2.0';
+const HX_GENUTZT = 'W1b > 0 UND (IRGENDEIN(W5_*) > 0 ODER IRGENDEIN(W3_*_C) > 1)'; // nur noch für die entfernten W7a/W7b
+const HX_FUNKTION_GENUTZT = 'W1b > 0 UND IRGENDEIN(W5_*) > 0';
+const IM_DIENST = 'W1b > 0 UND W2b > 0';
+const IM_DIENST_GENUTZT = `${IM_DIENST} UND W9a > 1`;
+const OHNE_HX = [[1, 'Weg zum PC'], [2, 'Anruf / Rückfrage'], [3, 'aufgeschoben'], [4, 'verzichtet']];
 const W5_GENUTZT = (k) => `W5_${k} > 0 ODER UNBEKANNT(W5_${k})`;
 
 const FB2 = {
   id: 'FB2',
-  titel: 'Fragebogen 2 – Ende des Regelbetriebs mit HX Now',
+  titel: 'HX Now – Abschlussfragebogen',
   phase: 'POST',
   // freigegeben mit Definition 1.0.0 (ENTSCHEIDUNGEN Nr. 47); `status: 'entwurf'` würde ihn wieder auf den Probelauf beschränken
-  quelle: 'FB2_Post_v0.3.md vom 08.11.2026 (Papier: Fragebogen2_Post_v0.3)',
-  dauerMin: 18,
-  einleitung: FB1.einleitung,
+  quelle: 'HX_Now_Abschlussfragebogen_Bogen2_v0.4 (Dezember 2026; Text: docs/quellen/FB2_Abschluss_v0.4.txt)',
+  dauerMin: 15,
+  einleitung: 'Bitte kreuzen Sie pro Zeile eine Antwort an, sofern nicht anders angegeben. Es gibt keine richtigen oder falschen Antworten. Ausgewertet wird die Gruppe, nicht die einzelne Person. Der Bezugszeitraum steht jeweils am Anfang eines Abschnitts: Teil A bezieht sich auf die letzten 14 Tage, die übrigen Teile auf Ihre gesamte Erfahrung mit HX Now.',
   abschluss: 'Vielen Dank für Ihre Teilnahme!',
   softSkips: [{
     id: 'SKIP_HX', nachAbschnitt: 'W', abschnitte: ['A', 'B', 'E', 'T'],
     wenn: 'W1b > 0 UND ALLE(W5_*) = 0 UND ALLE(W3_*_C) IN (1, -88)',
-    text: 'Sie haben HX Now in den letzten 14 Tagen offenbar nicht genutzt. Möchten Sie die Fragen zur Bewertung der App (Abschnitte A, B, E, T) überspringen?',
+    text: 'Sie haben HX Now in den letzten 14 Tagen offenbar nicht genutzt. Möchten Sie die Fragen zur Bewertung der App (Teile B, C und F) überspringen?',
   }],
   abschnitte: [
     {
-      id: 'W', titel: 'Informationsbedarf und Nutzung in den letzten 14 Tagen',
+      id: 'W', nr: 'A', titel: 'Die letzten 14 Tage',
       items: [
         W_EINLEITUNG,
         { id: 'W1', v: 1, typ: 'zahl', entfernt: true, entferntSeit: NEU, text: 'An wie vielen Tagen hatten Sie in den letzten 14 Tagen Dienst?', einheit: 'Tage', min: 0, max: 14 },
         { id: 'W2', v: 1, typ: 'zahl', entfernt: true, entferntSeit: NEU, text: 'Davon Bereitschafts- oder Nachtdienste:', min: 0, max: 14, showIf: 'W1 > 0', validierung: 'W2 <= W1' },
-        W1B,
+        { ...W1B, nr: 'A1' },
         {
-          id: 'W2b', v: 1, typ: 'zahl', seit: NEU, ersetzt: 'W2', text: W2B_TEXT, einheit: 'Dienste', min: 0, max: 14, hinweis: W2B_HINWEIS,
+          id: 'W2b', nr: 'A2', v: 1, typ: 'zahl', seit: NEU, ersetzt: 'W2', text: W2B_TEXT, einheit: 'Dienste', min: 0, max: 14, hinweis: W2B_HINWEIS,
           showIf: MIT_DIENST, pruefung: W2B_PRUEFUNG, paar: 'DIENSTE_14',
         },
-        W2C,
+        { ...W2C, nr: 'A2a' },
         {
           id: 'W_INFO', v: 1, typ: 'info', showIf: MIT_DIENST,
           text: 'Informationsbedarf abseits eines PCs: Sie benötigten eine patientenbezogene Information (z. B. Laborwert, Befund, Bildgebung, Medikation), während kein stationärer Arbeitsplatz-PC unmittelbar erreichbar war. Sofort vor Ort: ohne Ortswechsel, Anruf oder Aufschub, z. B. über HX Now, einen Visitenwagen oder Papierunterlagen.',
         },
         {
-          id: 'W3', v: 2, typ: 'matrix', showIf: MIT_DIENST, // v2: Zeile 09 neu formuliert (1.1.0)
+          id: 'W3', nr: 'A3', v: 2, typ: 'matrix', showIf: MIT_DIENST, // v2: Zeile 09 neu formuliert (1.1.0)
           text: 'Bitte geben Sie für jede Situation an, wie oft in den letzten 14 Tagen Informationsbedarf abseits eines PCs entstand (A), wie Sie ihn überwiegend gelöst haben (B) und ob Sie dabei HX Now genutzt haben (C).',
           zeilen: W3_ZEILEN,
           hinweis: W3_HINWEIS,
@@ -315,52 +322,78 @@ const FB2 = {
           ],
         },
         {
-          id: 'W4', v: 1, typ: 'einfach', text: 'Wie oft hatten Sie in den letzten 14 Tagen ein Gerät mit HX Now bei sich?', showIf: MIT_DIENST,
+          id: 'W4', nr: 'A4', v: 1, typ: 'einfach', text: 'Wie oft hatten Sie in den letzten 14 Tagen ein Gerät mit HX Now bei sich?', showIf: MIT_DIENST,
           optionen: GERAET_DABEI, paar: 'GERAET_DABEI',
         },
         {
-          id: 'W5', v: 1, typ: 'matrix', text: 'Wie oft haben Sie die folgenden Funktionen in den letzten 14 Tagen genutzt?',
+          id: 'W5', nr: 'A5', v: 1, typ: 'matrix', text: 'Wie oft haben Sie die folgenden Funktionen in den letzten 14 Tagen genutzt?',
           showIf: 'W1b > 0 UND W4 != 1', auto: { wenn: 'W4 = 1', wert: 0 },
           zeilen: FUNKTIONEN, gruppen: [{ id: 'A', titel: 'Anzahl in den letzten 14 Tagen', optionen: FUNKTION_HAEUFIGKEIT }],
           paarZeilen: 'FUNK_HAEUF',
         },
         {
-          id: 'W6a', v: 1, typ: 'einfach', showIf: MIT_BEDARF,
+          id: 'W6a', nr: 'A6a', v: 1, typ: 'einfach', showIf: MIT_BEDARF,
           text: 'Denken Sie an den Informationsbedarf abseits eines PCs, der in den letzten 14 Tagen am häufigsten vorkam. Welche Information wurde am häufigsten benötigt?',
           optionen: INFO_ART, freitextBei: 9, paar: 'INFO_HAEUF_ART',
         },
         {
-          id: 'W6b', v: 1, typ: 'einfach', text: 'Wo entstand dieser Bedarf meistens?', showIf: MIT_BEDARF,
+          id: 'W6b', nr: 'A6b', v: 1, typ: 'einfach', text: 'Wo entstand dieser Bedarf meistens?', showIf: MIT_BEDARF,
           optionen: ORTE, optionShowIf: { 7: 'W2b > 0 ODER UNBEKANNT(W2b)' }, paar: 'INFO_HAEUF_ORT',
         },
         {
-          id: 'W6c', v: 1, typ: 'einfach', text: 'Wie haben Sie ihn meistens gelöst?', showIf: MIT_BEDARF,
+          id: 'W6c', nr: 'A6c', v: 1, typ: 'einfach', text: 'Wie haben Sie ihn meistens gelöst?', showIf: MIT_BEDARF,
           optionen: GELOEST_MIT_HX, paar: 'INFO_HAEUF_LOES', paarUmkodierung: GELOEST_MIT_HX_ALS_FB1,
         },
         {
-          id: 'W6d', v: 1, typ: 'einfach', text: 'Wie lange dauerte es typischerweise, bis Sie die Information hatten?',
+          id: 'W6d', nr: 'A6d', v: 1, typ: 'einfach', text: 'Wie lange dauerte es typischerweise, bis Sie die Information hatten?',
           showIf: `${MIT_BEDARF} UND W6c != 6`, auto: { wenn: 'W6c = 6', wert: 5 }, optionen: DAUER, paar: 'INFO_HAEUF_DAUER',
         },
         {
-          id: 'W7a', v: 1, typ: 'einfach', showIf: HX_GENUTZT,
+          id: 'W7a', v: 1, typ: 'einfach', entfernt: true, entferntSeit: ABSCHLUSS, showIf: HX_GENUTZT,
           text: 'Wofür haben Sie HX Now in den letzten 14 Tagen am häufigsten genutzt? Häufigster Verwendungszweck',
           optionen: [[1, 'Laborwerte'], [2, 'Befunde/Bildgebung'], [3, 'Vorbefunde/Arztbriefe'], [4, 'Verlauf/Kurve'], [5, 'PMD-Dokumentation'],
             [6, 'Sprachdokumentation'], [7, 'Foto/Scan'], [9, 'Sonstiges']],
           freitextBei: 9,
         },
         {
-          id: 'W7b', v: 1, typ: 'einfach', text: 'Wo nutzten Sie HX Now dafür meistens?', showIf: HX_GENUTZT,
+          id: 'W7b', v: 1, typ: 'einfach', entfernt: true, entferntSeit: ABSCHLUSS, text: 'Wo nutzten Sie HX Now dafür meistens?', showIf: HX_GENUTZT,
           optionen: [...ORTE, [8, 'Pause']],
         },
         {
-          id: 'W7c', v: 1, typ: 'einfach', text: 'Was hätten Sie ohne HX Now meistens getan?', showIf: HX_GENUTZT,
-          optionen: [[1, 'Weg zum PC'], [2, 'Anruf / Rückfrage'], [3, 'aufgeschoben'], [4, 'verzichtet'], [5, 'anders vor Ort gelöst (z. B. Visitenwagen)']],
+          id: 'W7c', nr: 'A7', v: 2, typ: 'einfach', showIf: HX_FUNKTION_GENUTZT, // v2: eigenständig formuliert (ohne W7a/W7b)
+          text: 'Denken Sie an die Situation, in der Sie HX Now in den letzten 14 Tagen am häufigsten genutzt haben: Was hätten Sie ohne HX Now meistens getan?',
+          optionen: [...OHNE_HX, [5, 'anders vor Ort gelöst (z. B. Visitenwagen)']],
         },
-        { id: 'W8', v: 1, typ: 'freitext', text: 'Möchten Sie etwas zu den letzten 14 Tagen anmerken?', showIf: MIT_DIENST, hinweis: KEINE_NAMEN },
+        { id: 'W9_INFO', v: 1, typ: 'info', seit: ABSCHLUSS, unterueberschrift: true, showIf: IM_DIENST, text: 'Dienste über die reguläre Arbeitszeit hinaus' },
+        {
+          id: 'W9a', nr: 'A8a', v: 1, typ: 'einfach', seit: ABSCHLUSS, showIf: IM_DIENST, text: 'In wie vielen dieser Dienste haben Sie HX Now genutzt?',
+          optionen: [[1, 'in keinem'], [2, 'in einzelnen'], [3, 'in den meisten'], [4, 'in jedem']],
+        },
+        {
+          id: 'W9b', nr: 'A8b', v: 1, typ: 'mehrfach', seit: ABSCHLUSS, showIf: IM_DIENST_GENUTZT, text: 'Wofür haben Sie HX Now in diesen Diensten genutzt? (Mehrfachauswahl)',
+          optionen: [[1, 'Laborwerte oder Befunde nach einem Anruf nachsehen'], [2, 'Bildgebung ansehen'], [3, 'Vorbefunde/Arztbriefe bei einer Aufnahme'],
+            [4, 'Verlauf/Kurve'], [5, 'Dokumentation (PMD, Sprache)'], [6, 'Foto/Scan'], [9, 'Sonstiges']],
+          freitextBei: 9,
+        },
+        {
+          id: 'W9c', nr: 'A8c', v: 1, typ: 'einfach', seit: ABSCHLUSS, showIf: IM_DIENST_GENUTZT, text: 'Wo waren Sie dabei meistens?',
+          optionen: [[1, 'auf einer anderen Station'], [2, 'in der Notaufnahme'], [3, 'unterwegs zwischen Bereichen'], [4, 'im Dienstzimmer'], [9, 'Sonstiges']],
+          freitextBei: 9,
+        },
+        {
+          id: 'W9d', nr: 'A8d', v: 1, typ: 'einfach', seit: ABSCHLUSS, showIf: IM_DIENST_GENUTZT, text: 'Was hätten Sie ohne HX Now in diesen Diensten meistens getan?',
+          optionen: [...OHNE_HX, [5, 'anders vor Ort gelöst']],
+        },
+        {
+          id: 'W9e', nr: 'A8e', v: 1, typ: 'einfach', seit: ABSCHLUSS, showIf: IM_DIENST,
+          text: 'Wie hilfreich war HX Now in diesen Diensten im Vergleich zur regulären Arbeitszeit?',
+          optionen: [[1, 'weniger hilfreich'], [2, 'gleich'], [3, 'hilfreicher'], [-99, 'kann ich nicht beurteilen']],
+        },
+        { id: 'W8', nr: 'A9', v: 1, typ: 'freitext', text: 'Möchten Sie etwas zu den letzten 14 Tagen anmerken?', showIf: MIT_DIENST, hinweis: KEINE_NAMEN },
       ],
     },
     {
-      id: 'A', titel: 'Gebrauchstauglichkeit (System Usability Scale, SUS)',
+      id: 'A', nr: 'B', titel: 'Gebrauchstauglichkeit (System Usability Scale, SUS)',
       items: [
         { id: 'A_INFO', v: 1, typ: 'info', text: 'Bitte beziehen Sie sich in den folgenden Abschnitten auf Ihre gesamte Erfahrung mit HX Now.' },
         ...skalaItems('A', [
@@ -374,11 +407,11 @@ const FB2 = {
           'Ich fand HX Now sehr umständlich zu nutzen.',
           'Ich fühlte mich bei der Benutzung von HX Now sicher.',
           'Ich musste eine Menge lernen, bevor ich anfangen konnte, HX Now zu verwenden.',
-        ], { min: 1, max: 5, anker: SUS_ANKER, skala: 'SUS' }, (n) => (n % 2 === 0 ? { umpolen: true } : {})),
+        ], { min: 1, max: 5, anker: SUS_ANKER, skala: 'SUS' }, (n) => ({ nr: `B${n}`, ...(n % 2 === 0 ? { umpolen: true } : {}) })),
       ],
     },
     {
-      id: 'B', titel: 'Akzeptanz (Technologieakzeptanzmodell, TAM)',
+      id: 'B', nr: 'C', titel: 'Akzeptanz (Technologieakzeptanzmodell, TAM)',
       items: [
         { id: 'B_PU_INFO', v: 1, typ: 'info', text: 'Wahrgenommene Nützlichkeit', unterueberschrift: true },
         ...skalaItems('B', [
@@ -388,7 +421,7 @@ const FB2 = {
           'HX Now steigert meine Effektivität bei der Arbeit.',
           'HX Now erleichtert meine Arbeit.',
           'HX Now ist für meine Arbeit nützlich.',
-        ], { min: 1, max: 7, anker: TAM_ANKER, skala: 'TAM_PU' }, (n) => ({ paar: `TAM_PU_${n}` })),
+        ], { min: 1, max: 7, anker: TAM_ANKER, skala: 'TAM_PU' }, (n) => ({ nr: `C${n}`, paar: `TAM_PU_${n}` })),
         { id: 'B_PEOU_INFO', v: 1, typ: 'info', text: 'Wahrgenommene Benutzerfreundlichkeit', unterueberschrift: true },
         ...skalaItems('B', [
           'Den Umgang mit HX Now zu erlernen, ist für mich leicht.',
@@ -397,24 +430,82 @@ const FB2 = {
           'HX Now ist flexibel in der Bedienung.',
           'Es ist leicht, im Umgang mit HX Now geübt zu werden.',
           'HX Now ist einfach zu bedienen.',
-        ], { min: 1, max: 7, anker: TAM_ANKER, skala: 'TAM_PEOU' }, (n) => ({ id: `B${n + 6}`, paar: `TAM_PEOU_${n}` })),
+        ], { min: 1, max: 7, anker: TAM_ANKER, skala: 'TAM_PEOU' }, (n) => ({ id: `B${n + 6}`, nr: `C${n + 6}`, paar: `TAM_PEOU_${n}` })),
         { id: 'B_BI_INFO', v: 1, typ: 'info', text: 'Nutzungsabsicht', unterueberschrift: true },
         ...skalaItems('B', [
-          'Ich beabsichtige, HX Now auch künftig regelmäßig zu nutzen.',
+          'Ich beabsichtige, HX Now weiterhin regelmäßig zu nutzen.',
           'Ich werde HX Now nutzen, wann immer es sinnvoll ist.',
-        ], { min: 1, max: 7, anker: TAM_ANKER, skala: 'TAM_BI' }, (n) => ({ id: `B${n + 12}`, paar: `TAM_BI_${n}` })),
+        ], { min: 1, max: 7, anker: TAM_ANKER, skala: 'TAM_BI' }, (n) => ({ id: `B${n + 12}`, nr: `C${n + 12}`, v: n === 1 ? 2 : 1, paar: `TAM_BI_${n}` })),
       ],
     },
     {
-      id: 'E', titel: 'Nützlichkeit der Funktionen',
-      items: skalaItems('E', FUNKTIONEN.map(([, l]) => l), { min: 1, max: 5, anker: NUTZEN_ANKER, zusatz: [[NICHT_GENUTZT, 'nicht genutzt']] },
-        (n) => ({ paar: `FUNK_NUTZEN_${n}`, showIf: W5_GENUTZT(n), auto: { wenn: `W5_${n} = 0`, wert: NICHT_GENUTZT } })),
+      id: 'C', nr: 'D', titel: 'Veränderung Ihrer Arbeitsweise',
+      items: [
+        { id: 'C_INFO', v: 1, typ: 'info', text: 'Wie hat sich seit der Einführung von HX Now Folgendes bei Ihnen verändert?' },
+        ...skalaItems('C', [
+          'Zeit am stationären Arbeitsplatz-PC',
+          'Wege zu einem PC, um Informationen nachzusehen',
+          'Telefonische Rückfragen zu Patienteninformationen',
+          'Aufgeschobene Aufgaben wegen fehlender Information',
+          'Zeit am Patientenbett',
+          'Aufwand für Dokumentation',
+          'Unterbrechungen meiner Arbeit',
+          'Arbeitsbelastung insgesamt',
+        ], { min: 1, max: 5, anker: VERAENDERUNG_ANKER }, (n) => ({ nr: `D${n}` })),
+        {
+          id: 'C10', v: 1, typ: 'einfach', entfernt: true, entferntSeit: ABSCHLUSS, text: 'Würden Sie HX Now weiterhin nutzen, wenn die Nutzung freiwillig wäre?',
+          optionen: [[1, 'ja'], [2, 'eher ja'], [3, 'eher nein'], [4, 'nein']],
+        },
+      ],
     },
+    {
+      id: 'N', nr: 'E', titel: 'Nutzung insgesamt',
+      items: [
+        {
+          id: 'C9', nr: 'E1', v: 1, typ: 'einfach', text: 'Wie häufig haben Sie HX Now insgesamt genutzt?',
+          optionen: [[1, 'nie'], [2, 'seltener als wöchentlich'], [3, 'wöchentlich'], [4, 'täglich'], [5, 'mehrmals täglich']],
+        },
+        {
+          id: 'N2', nr: 'E2', v: 1, typ: 'einfach', seit: ABSCHLUSS, text: 'Hat sich Ihre Nutzung von HX Now in den Wochen seit der Einführung verändert?',
+          optionen: [[1, 'deutlich abgenommen'], [2, 'etwas abgenommen'], [3, 'gleich geblieben'], [4, 'etwas zugenommen'], [5, 'deutlich zugenommen']],
+        },
+        {
+          id: 'N3', nr: 'E3', v: 1, typ: 'einfach', seit: ABSCHLUSS, text: 'Wie sehr würde Ihnen HX Now fehlen, wenn es nicht mehr zur Verfügung stünde?',
+          optionen: [[1, 'gar nicht'], [2, 'wenig'], [3, 'etwas'], [4, 'stark'], [5, 'sehr stark']],
+        },
+      ],
+    },
+    {
+      id: 'E', nr: 'F', titel: 'Nutzen der Funktionen',
+      items: [
+        { id: 'E_INFO', v: 1, typ: 'info', seit: ABSCHLUSS, text: 'Wie nützlich waren diese Funktionen für Ihre Arbeit?' },
+        // v2: ohne Filter nach W5, weil sich der Teil auf die gesamte Erfahrung bezieht (W5 nur auf die letzten 14 Tage)
+        ...skalaItems('E', FUNKTIONEN.map(([, l]) => l), { min: 1, max: 5, anker: NUTZEN_ANKER, zusatz: [[NICHT_GENUTZT, 'nicht genutzt']] },
+          (n) => ({ nr: `F${n}`, v: 2, paar: `FUNK_NUTZEN_${n}` })),
+      ],
+    },
+    {
+      id: 'F', nr: 'G', titel: 'Erreichbarkeit und IT-Belastung',
+      items: skalaItems('F', [
+        'Durch die Möglichkeit, jederzeit auf Patientendaten zuzugreifen, fällt es mir schwerer, in Pausen und nach Dienstende abzuschalten.',
+        'Die IT-Systeme, mit denen ich arbeite, verursachen mir Stress.',
+      ], { min: 1, max: 5, anker: ZUSTIMMUNG_5_ANKER }, (n) => ({ nr: `G${n}`, paar: n === 1 ? 'ABSCHALTEN' : 'IT_STRESS' })),
+    },
+    {
+      id: 'D', nr: 'H', titel: 'Offene Fragen',
+      items: [
+        { id: 'D1', nr: 'H1', v: 1, typ: 'freitext', text: 'In welchen Situationen hat Ihnen HX Now am meisten geholfen?', hinweis: KEINE_NAMEN },
+        { id: 'D2', nr: 'H2', v: 1, typ: 'freitext', text: 'Was hat die Nutzung von HX Now erschwert oder verhindert?', hinweis: KEINE_NAMEN },
+        { id: 'D3', nr: 'H3', v: 1, typ: 'freitext', text: 'Was sollte an HX Now oder an der Einführung verbessert werden?', hinweis: KEINE_NAMEN },
+        { id: 'D4', nr: 'H4', v: 1, typ: 'freitext', text: 'Sonstige Anmerkungen', hinweis: KEINE_NAMEN },
+      ],
+    },
+    // Technik: seit 1.2.0 nicht mehr gestellt, nur für ältere Sitzungen
     {
       id: 'T', titel: 'Technik',
       items: [
         {
-          id: 'T1', v: 1, typ: 'matrix', text: 'Wie oft sind bei der Nutzung von HX Now folgende Probleme aufgetreten?',
+          id: 'T1', v: 1, typ: 'matrix', entfernt: true, entferntSeit: ABSCHLUSS, text: 'Wie oft sind bei der Nutzung von HX Now folgende Probleme aufgetreten?',
           zeilen: [
             ['1', 'Keine oder schlechte Netzverbindung (WLAN)'], ['2', 'Akku leer oder zu schwach'], ['3', 'Probleme bei der Anmeldung'],
             ['4', 'Lange Ladezeiten'], ['5', 'Absturz oder Fehlermeldung'], ['6', 'Fehlerhafte Spracherkennung'], ['7', 'Gerät nicht griffbereit'],
@@ -423,7 +514,7 @@ const FB2 = {
           gruppen: [{ id: 'A', titel: 'Problem', optionen: [[1, 'nie'], [2, 'selten'], [3, 'gelegentlich'], [4, 'oft'], [5, 'sehr oft']] }],
         },
         {
-          id: 'T2', v: 1, typ: 'matrix', text: 'Wie bewerten Sie folgende Funktionen?',
+          id: 'T2', v: 1, typ: 'matrix', entfernt: true, entferntSeit: ABSCHLUSS, text: 'Wie bewerten Sie folgende Funktionen?',
           zeilen: [
             ['1', 'Die Spracherkennung ist genau.'], ['2', 'Die Bildgebung ist auf dem Smartphone ausreichend beurteilbar.'],
             ['3', 'Fotos und Scans werden zuverlässig dem richtigen Patienten zugeordnet.'], ['4', 'PMDs lassen sich vollständig in der App bearbeiten.'],
@@ -436,49 +527,9 @@ const FB2 = {
           }],
         },
         {
-          id: 'T3', v: 1, typ: 'skala', text: 'Wie wahrscheinlich ist es, dass Sie HX Now Kolleginnen und Kollegen empfehlen?',
+          id: 'T3', v: 1, typ: 'skala', entfernt: true, entferntSeit: ABSCHLUSS, text: 'Wie wahrscheinlich ist es, dass Sie HX Now Kolleginnen und Kollegen empfehlen?',
           min: 0, max: 10, anker: { 0: 'sehr unwahrscheinlich', 10: 'sehr wahrscheinlich' },
         },
-      ],
-    },
-    {
-      id: 'C', titel: 'Veränderung Ihrer Arbeitsweise',
-      items: [
-        { id: 'C_INFO', v: 1, typ: 'info', text: 'Wie hat sich seit der Einführung von HX Now Folgendes bei Ihnen verändert?' },
-        ...skalaItems('C', [
-          'Zeit am stationären Arbeitsplatz-PC',
-          'Wege zu einem PC, um Informationen nachzusehen',
-          'Telefonische Rückfragen zu Patienteninformationen',
-          'Aufgeschobene Aufgaben wegen fehlender Information',
-          'Zeit am Patientenbett',
-          'Aufwand für Dokumentation',
-          'Unterbrechungen meiner Arbeit',
-          'Arbeitsbelastung insgesamt',
-        ], { min: 1, max: 5, anker: VERAENDERUNG_ANKER }),
-        {
-          id: 'C9', v: 1, typ: 'einfach', text: 'Wie häufig haben Sie HX Now insgesamt genutzt?',
-          optionen: [[1, 'nie'], [2, 'seltener als wöchentlich'], [3, 'wöchentlich'], [4, 'täglich'], [5, 'mehrmals täglich']],
-        },
-        {
-          id: 'C10', v: 1, typ: 'einfach', text: 'Würden Sie HX Now weiterhin nutzen, wenn die Nutzung freiwillig wäre?',
-          optionen: [[1, 'ja'], [2, 'eher ja'], [3, 'eher nein'], [4, 'nein']],
-        },
-      ],
-    },
-    {
-      id: 'F', titel: 'Erreichbarkeit und IT-Belastung',
-      items: skalaItems('F', [
-        'Durch die Möglichkeit, jederzeit auf Patientendaten zuzugreifen, fällt es mir schwerer, in Pausen und nach Dienstende abzuschalten.',
-        'Die IT-Systeme, mit denen ich arbeite, verursachen mir Stress.',
-      ], { min: 1, max: 5, anker: ZUSTIMMUNG_5_ANKER }, (n) => ({ paar: n === 1 ? 'ABSCHALTEN' : 'IT_STRESS' })),
-    },
-    {
-      id: 'D', titel: 'Offene Fragen',
-      items: [
-        { id: 'D1', v: 1, typ: 'freitext', text: 'In welchen Situationen hat Ihnen HX Now am meisten geholfen?', hinweis: KEINE_NAMEN },
-        { id: 'D2', v: 1, typ: 'freitext', text: 'Was hat die Nutzung von HX Now erschwert oder verhindert?', hinweis: KEINE_NAMEN },
-        { id: 'D3', v: 1, typ: 'freitext', text: 'Was sollte an HX Now oder an der Einführung verbessert werden?', hinweis: KEINE_NAMEN },
-        { id: 'D4', v: 1, typ: 'freitext', text: 'Sonstige Anmerkungen', hinweis: KEINE_NAMEN },
       ],
     },
   ],
@@ -489,6 +540,7 @@ const KB = {
   id: 'KB',
   titel: 'Kurzbogen Gewöhnung (KB) – Ende der Einführungsphase',
   phase: 'EINF',
+  entfallen: true, // seit 1.2.0 nicht mehr erhoben (ersetzt durch FB2 E2); Definition bleibt für vorhandene Daten
   quelle: 'KB_Gewoehnung_v0.3.md vom 08.11.2026',
   dauerMin: 2,
   einleitung: 'Bitte beziehen Sie sich auf die letzten 14 Tage seit der Einführung von HX Now.',
@@ -515,7 +567,7 @@ const KB = {
 };
 
 export const FRAGEBOGEN_DEFINITION = Object.freeze({
-  definitionVersion: '1.1.0', // SemVer; 1.0.0 festgeschrieben (Nr. 47); 1.1.0: W1b/W2b/W2c/A8b (Nr. 50)
-  stand: '2026-11-08',
+  definitionVersion: '1.2.0', // SemVer; 1.0.0 festgeschrieben (Nr. 47); 1.1.0: W1b/W2b/W2c/A8b (Nr. 50); 1.2.0: Abschlussfragebogen (Nr. 51)
+  stand: '2026-12-18',
   boegen: [FB1, KB, FB2],
 });
